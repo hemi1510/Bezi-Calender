@@ -83,6 +83,25 @@ nav button.a{background:#e3ecff;color:var(--blue);font-weight:600}
 .cats button{padding:9px 14px;border-radius:14px;border:2px solid var(--line);display:flex;gap:6px;align-items:center;font-size:14px}
 .cats button.on{border-color:var(--c);color:var(--c);background:#f6f9ff;font-weight:600}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;max-width:86%;display:none;z-index:10;text-align:center}
+
+/* v4 look: flat white, floating nav */
+body{background:#fff}#app{background:#fff;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.top h1{font-size:30px}.ti button{border:1.5px solid #e4e8f3;border-radius:50%}
+.ban{border-radius:28px;padding:22px}
+.cal{background:none;box-shadow:none;border-radius:0;margin:20px 8px 0;padding:0}
+.mh h3{font-size:22px}.mh button{border:1.5px solid #e4e8f3;border-radius:50%;width:34px;height:34px;font-size:20px;margin-left:8px;line-height:1}
+.wk span{font-weight:600;color:#6b748a}
+.grid button{height:52px}.grid button b{width:42px;height:42px}
+.grid button.t b{outline:0;background:#eaf0ff;color:var(--blue)}
+.grid button.s b{background:var(--blue);color:#fff;box-shadow:0 6px 14px #2f6bff40}
+.qb{border-radius:24px;box-shadow:0 10px 30px #1018281a}
+#ecard{background:none;box-shadow:none;padding:0;margin:22px 20px 0}
+#ecard .ev{padding:14px 0;border-bottom:1px solid #eef1f8}
+#ecard .ev>i{width:11px;height:11px;border-radius:50%;align-self:center;flex:none}
+#ecard .empty{background:#f5f7ff;border-radius:16px;padding:16px;text-align:center}
+nav{left:14px;right:14px;max-width:452px;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:30px;padding:8px;box-shadow:0 12px 34px #10182826}
+nav button{border-radius:22px}nav button.a{background:#eaf0ff}
+.page .card{box-shadow:0 4px 18px #1018280d}
 </style></head><body>
 <div id="app"></div>
 <nav id="nav"></nav><div id="sheet" onclick="if(event.target===this)closeSheet()"></div><div id="toast"></div>
@@ -146,19 +165,12 @@ function upd(){let list=q?S.events.filter(e=>e.title.toLowerCase().includes(q.to
  $('#ecard').innerHTML=ecard(list.map(e=>`<button class="ev" onclick="openSheet('${e.id}')"><i style="background:${CATS[e.cat][1]}"></i><div><b>${esc(e.title)}</b><small>${dl(e.date)} • ${t12(e.start)} – ${t12(e.end)}</small></div>${ic(e.cat,'#27324a')}</button>`).join(''),n)}
 function tasks(){return `<div class="page"><h1>Tasks</h1><div class="row"><input type="text" id="nt" placeholder="Add a task" onkeydown="if(event.key==='Enter')addT()"><button class="btn" onclick="addT()">Add</button></div>
  <div class="card" style="margin:14px 0">${S.tasks.length?S.tasks.map(t=>`<div class="task ${t.done?'d':''}"><button class="chk" onclick="tg('${t.id}')" aria-label="Toggle">${t.done?ic('ok'):''}</button><span>${esc(t.text)}</span><button class="x" onclick="rmT('${t.id}')" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">Nothing to do. Add your first task above.</div>'}</div></div>`}
-function insights(){
- const n=new Date(),pre=n.getFullYear()+'-'+pad(n.getMonth()+1),ev=S.events.filter(e=>e.date.startsWith(pre));
- const mins=ev.reduce((a,e)=>{const[h1,m1]=e.start.split(':').map(Number),[h2,m2]=e.end.split(':').map(Number);return a+Math.max(0,h2*60+m2-h1*60-m1)},0);
- const wd=[0,0,0,0,0,0,0];ev.forEach(e=>wd[new Date(e.date+'T00:00').getDay()]++);const mx=Math.max(1,...wd);
- const done=S.tasks.filter(t=>t.done).length;
- return `<div class="page"><h1>Insights</h1><div class="stats"><div class="stat"><b>${ev.length}</b><small>Events this month</small></div><div class="stat"><b>${(mins/60).toFixed(1)}h</b><small>Time scheduled</small></div><div class="stat"><b>${done}/${S.tasks.length}</b><small>Tasks done</small></div><div class="stat"><b>${S.events.filter(e=>e.date>=today).length}</b><small>Upcoming events</small></div></div>
- <div class="card" style="margin:0"><div class="ch"><h2>Events by weekday</h2></div><div class="bars">${wd.map((v,i)=>`<div><u style="height:${v/mx*100}px"></u>${'SMTWTFS'[i]}</div>`).join('')}</div></div></div>`}
 function profile(){return `<div class="page"><h1>Profile</h1><div class="card" style="margin:0 0 14px"><div class="f"><label>Your name</label><input class="in" value="${esc(S.name)}" placeholder="Enter your name" onchange="S.name=this.value;save()"></div></div>
  <div class="card" style="margin:0 0 14px"><div class="ch"><h2>Install app</h2></div><p class="empty" style="padding-top:0">${standalone?'You are using the installed app.':'Add this calendar to your home screen to use it like an app, even offline.'}</p>${standalone?'':'<button class="btn" onclick="inst()">Install app</button>'}</div>
  <div class="card" style="margin:0"><div class="ch"><h2>Your data</h2></div><p class="empty" style="padding-top:0">Everything is stored on this device only.</p><button class="btn r" onclick="wipe()">Delete all data</button></div></div>`}
 function render(){
- $('#app').innerHTML={home,tasks,insights,profile}[view]();
- $('#nav').innerHTML=[['home','cal','Home'],['tasks','task','Tasks'],['insights','bars','Insights'],['profile','user','Profile']].map(([v,i,l])=>`<button class="${view===v?'a':''}" onclick="go('${v}')">${ic(i)}${l}</button>`).join('');
+ $('#app').innerHTML={home,tasks,profile}[view]();
+ $('#nav').innerHTML=[['home','cal','Home'],['tasks','task','Tasks'],['profile','user','Profile']].map(([v,i,l])=>`<button class="${view===v?'a':''}" onclick="go('${v}')">${ic(i)}${l}</button>`).join('');
  if(searching&&view==='home'){const i=$('#q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 const go=v=>{view=v;scrollTo(0,0);render()};
 const pick=k=>{sel=k;const d=new Date(k+'T00:00'),e=etOf(k);if(S.cal==='et'){if(e.y!==ec.y||e.m!==ec.m)ec={y:e.y,m:e.m}}else if(d.getMonth()!==cur.getMonth())cur=new Date(d.getFullYear(),d.getMonth(),1);render()};
